@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Sessão Aberta — bancada local descartável de QA</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17313a;
+      --muted: #4b6268;
+      --paper: #f4f3ed;
+      --surface: #ffffff;
+      --line: #c7d2d1;
+      --accent: #075e63;
+      --accent-strong: #06484c;
+      --notice: #fff2cf;
+      --notice-ink: #49370b;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -5rem;
+      z-index: 2;
+      padding: .75rem 1rem;
+      color: #fff;
+      background: var(--accent-strong);
+      border-radius: .5rem;
+    }
+    .skip-link:focus { top: 1rem; }
+    .shell { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    .masthead {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .masthead-inner {
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: .75rem;
+    }
+    .brand { font-size: 1.1rem; font-weight: 750; letter-spacing: -.02em; }
+    .offline-badge {
+      border: 1px solid #8baead;
+      border-radius: 999px;
+      padding: .35rem .7rem;
+      color: var(--accent-strong);
+      font-size: .875rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    main { padding-block: 2rem 3rem; }
+    .intro { max-width: 44rem; margin-bottom: 1.5rem; }
+    .eyebrow {
+      margin: 0 0 .4rem;
+      color: var(--accent-strong);
+      font-size: .8rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 18ch;
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+    .intro-copy { margin: .9rem 0 0; max-width: 62ch; color: var(--muted); }
+    .offline-note {
+      margin: 1.5rem 0;
+      padding: .9rem 1rem;
+      border-left: .3rem solid #9a7212;
+      border-radius: .35rem;
+      background: var(--notice);
+      color: var(--notice-ink);
+    }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      margin: 2rem 0 .85rem;
+    }
+    .section-heading h2 { margin: 0; font-size: 1.35rem; }
+    .section-count { margin: 0; color: var(--muted); }
+    .film-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .film-card {
+      min-width: 0;
+      padding: 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgb(23 49 58 / 6%);
+    }
+    .editorial-card {
+      min-width: 0;
+      padding: 1.15rem;
+      border: 1px solid #8baead;
+      border-radius: .85rem;
+      background: #f5faf8;
+    }
+    .card-topline { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .category-label, .fixture-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.8rem;
+      border-radius: 999px;
+      padding: .2rem .65rem;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .category-label { background: #dcece8; color: #164844; }
+    .fixture-label { background: #edf0ef; color: #384f54; }
+    .film-card h2, .editorial-card h3 { margin: 1rem 0 .35rem; font-size: 1.2rem; line-height: 1.3; }
+    .card-copy { margin: 0 0 1rem; color: var(--muted); }
+    .film-card .card-copy { min-height: 3.1rem; }
+    button {
+      min-height: 48px;
+      border: 2px solid transparent;
+      border-radius: .6rem;
+      padding: .65rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .action-button { width: 100%; color: #fff; background: var(--accent); }
+    .action-button:hover { background: var(--accent-strong); }
+    .select-link-button {
+      margin-top: .5rem;
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      background: #fff;
+    }
+    .editorial-opt-in {
+      margin-top: 2rem;
+      padding: 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--surface);
+    }
+    .editorial-opt-in h2 { margin: 0 0 .35rem; font-size: 1.2rem; }
+    .editorial-opt-in p { margin: 0 0 .85rem; color: var(--muted); }
+    .editorial-opt-in-button {
+      width: 100%;
+      color: #fff;
+      background: var(--accent-strong);
+    }
+    .official-watch-link {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: .6rem;
+      padding: .65rem 1rem;
+      color: #fff;
+      background: var(--accent-strong);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .official-watch-link:hover { background: var(--accent); }
+    .editorial-sample {
+      margin-top: 1rem;
+      padding: 1.15rem;
+      border: 1px solid #8baead;
+      border-radius: .85rem;
+      background: var(--surface);
+    }
+    .editorial-sample > h2 { margin: 0 0 .5rem; font-size: 1.35rem; }
+    .editorial-sample > h2:focus { outline: 3px solid #9a5b00; outline-offset: 4px; }
+    .editorial-sample-note {
+      margin: 0 0 1rem;
+      padding: .85rem 1rem;
+      border-left: .3rem solid var(--accent);
+      background: #e9f1ef;
+    }
+    
+    .qa-capture-panel { margin-top: 1rem; }
+    .qa-capture-panel ol { overflow-wrap: anywhere; }
+        
+    .editorial-empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      background: #f7faf9;
+      font-weight: 700;
+    }
+    .editorial-filter-result { margin: 0 0 1rem; font-weight: 700; }
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    button:focus-visible, textarea:focus-visible, a:focus-visible, .skip-link:focus-visible {
+      outline: 3px solid #9a5b00;
+      outline-offset: 3px;
+    }
+    .playback-result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: #f7faf9;
+    }
+    .result-message { margin: 0 0 .7rem; font-weight: 650; }
+    .simulated-player {
+      min-height: 8rem;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: .5rem;
+      border: 1px dashed #789391;
+      border-radius: .5rem;
+      padding: 1rem;
+      background: #e9f1ef;
+      text-align: center;
+    }
+    .simulated-player p { margin: 0; }
+    .player-mark {
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+    }
+    .official-link-field label { display: block; margin-bottom: .35rem; font-weight: 700; }
+    .official-link-field textarea {
+      display: block;
+      width: 100%;
+      min-height: 3.5rem;
+      resize: vertical;
+      border: 1px solid #71868a;
+      border-radius: .35rem;
+      padding: .55rem;
+      color: var(--ink);
+      background: #fff;
+      font: .9rem/1.45 ui-monospace, "Cascadia Code", monospace;
+      overflow-wrap: anywhere;
+    }
+    .fine-print { margin: .35rem 0 0; color: var(--muted); font-size: .875rem; }
+    .removed-note {
+      margin-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      color: var(--muted);
+    }
+    footer { border-top: 1px solid var(--line); padding-block: 1rem 2rem; color: var(--muted); }
+    footer p { margin: 0; font-size: .9rem; }
+    @media (min-width: 680px) {
+      main { padding-top: 2.75rem; }
+      .film-grid, .editorial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+      .film-card { padding: 1.3rem; }
+      .editorial-card { padding: 1.3rem; }
+    }
+    @media (min-width: 1080px) {
+      .film-grid, .editorial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o catálogo</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">Sessão Aberta</div>
+      <span class="offline-badge">Bancada local descartável de QA</span>
+    </div>
+  </header>
+  <main class="shell" id="conteudo">
+    <section class="intro" aria-labelledby="titulo-principal">
+      <p class="eyebrow">Curadoria editorial</p>
+      <h1 id="titulo-principal">Filmes completos</h1>
+      <p class="intro-copy">Prévia para exercitar foco e teclado. Catálogo, títulos e IDs são fictícios; nenhum destino será navegado.</p>
+    </section>
+    <p class="offline-note" role="note">Sem CDN, API, credencial, mídia ou conexão iniciada pela página. As ações de destino apenas escrevem no registro local.</p>
+    <section aria-labelledby="catalogo-titulo">
+      <div class="section-heading">
+        <h2 id="catalogo-titulo">Exemplos fictícios — catálogo padrão</h2>
+        <p class="section-count">4 registros fictícios</p>
+      </div>
+      <div class="film-grid">
+        
+      <article class="film-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Player oficial incorporável — simulado</span>
+        </div>
+        <h2>Filme de Exemplo — player permitido</h2>
+        <p class="card-copy">Registro aprovado de fixture. Sem gênero ou disponibilidade inferidos.</p>
+        <button
+          class="action-button"
+          type="button"
+          data-playback-action="embed_official"
+          data-message="Abrir o player oficial após ação do usuário; acesso e preço são decididos pelo YouTube."
+          data-official-url="https://www.youtube.com/watch?v=fixture-film-embed"
+          data-video-id="fixture-film-embed"
+          aria-controls="resultado-fixture-film-embed"
+          aria-expanded="false"
+        >Simular reprodução</button>
+        <section
+          class="playback-result"
+          id="resultado-fixture-film-embed"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        >
+          <p class="result-message" data-result-message></p>
+          <div class="simulated-player" data-simulated-player hidden>
+            <span class="player-mark" aria-hidden="true"></span>
+            <p>Player oficial simulado. Nenhuma mídia foi carregada.</p>
+          </div>
+          <div class="official-link-field" data-official-link-field hidden>
+            <label for="link-oficial-fixture-film-embed">Link oficial de exemplo (fixture; navegação externa desativada)</label>
+            <textarea id="link-oficial-fixture-film-embed" rows="2" readonly aria-describedby="aviso-link-fixture-film-embed">https://www.youtube.com/watch?v=fixture-film-embed</textarea>
+            <p id="aviso-link-fixture-film-embed" class="fine-print">Copie apenas para a validação posterior da Infinity. Este ID é fictício.</p>
+            <button class="select-link-button" type="button" data-select-link="link-oficial-fixture-film-embed">Selecionar URL</button>
+          </div>
+        </section>
+      </article>
+    
+      <article class="film-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Reprodução restrita — link oficial disponível</span>
+        </div>
+        <h2>Filme de Exemplo — incorporação bloqueada</h2>
+        <p class="card-copy">Registro aprovado de fixture. Sem gênero ou disponibilidade inferidos.</p>
+        <button
+          class="action-button"
+          type="button"
+          data-playback-action="open_official"
+          data-message="A incorporação não está permitida; abrir no YouTube, sem contornar a restrição."
+          data-official-url="https://www.youtube.com/watch?v=fixture-film-embed-blocked"
+          data-video-id="fixture-film-embed-blocked"
+          aria-controls="resultado-fixture-film-embed-blocked"
+          aria-expanded="false"
+        >Ver opção oficial</button>
+        <section
+          class="playback-result"
+          id="resultado-fixture-film-embed-blocked"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        >
+          <p class="result-message" data-result-message></p>
+          <div class="simulated-player" data-simulated-player hidden>
+            <span class="player-mark" aria-hidden="true"></span>
+            <p>Player oficial simulado. Nenhuma mídia foi carregada.</p>
+          </div>
+          <div class="official-link-field" data-official-link-field hidden>
+            <label for="link-oficial-fixture-film-embed-blocked">Link oficial de exemplo (fixture; navegação externa desativada)</label>
+            <textarea id="link-oficial-fixture-film-embed-blocked" rows="2" readonly aria-describedby="aviso-link-fixture-film-embed-blocked">https://www.youtube.com/watch?v=fixture-film-embed-blocked</textarea>
+            <p id="aviso-link-fixture-film-embed-blocked" class="fine-print">Copie apenas para a validação posterior da Infinity. Este ID é fictício.</p>
+            <button class="select-link-button" type="button" data-select-link="link-oficial-fixture-film-embed-blocked">Selecionar URL</button>
+          </div>
+        </section>
+      </article>
+    
+      <article class="film-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Reprodução restrita — link oficial disponível</span>
+        </div>
+        <h2>Filme de Exemplo — indisponível nesta região</h2>
+        <p class="card-copy">Registro aprovado de fixture. Sem gênero ou disponibilidade inferidos.</p>
+        <button
+          class="action-button"
+          type="button"
+          data-playback-action="open_official"
+          data-message="O player informou restrição regional; abrir no YouTube, sem garantia de reprodução."
+          data-official-url="https://www.youtube.com/watch?v=fixture-film-region-blocked"
+          data-video-id="fixture-film-region-blocked"
+          aria-controls="resultado-fixture-film-region-blocked"
+          aria-expanded="false"
+        >Ver opção oficial</button>
+        <section
+          class="playback-result"
+          id="resultado-fixture-film-region-blocked"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        >
+          <p class="result-message" data-result-message></p>
+          <div class="simulated-player" data-simulated-player hidden>
+            <span class="player-mark" aria-hidden="true"></span>
+            <p>Player oficial simulado. Nenhuma mídia foi carregada.</p>
+          </div>
+          <div class="official-link-field" data-official-link-field hidden>
+            <label for="link-oficial-fixture-film-region-blocked">Link oficial de exemplo (fixture; navegação externa desativada)</label>
+            <textarea id="link-oficial-fixture-film-region-blocked" rows="2" readonly aria-describedby="aviso-link-fixture-film-region-blocked">https://www.youtube.com/watch?v=fixture-film-region-blocked</textarea>
+            <p id="aviso-link-fixture-film-region-blocked" class="fine-print">Copie apenas para a validação posterior da Infinity. Este ID é fictício.</p>
+            <button class="select-link-button" type="button" data-select-link="link-oficial-fixture-film-region-blocked">Selecionar URL</button>
+          </div>
+        </section>
+      </article>
+    
+      <article class="film-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Reprodução restrita — link oficial disponível</span>
+        </div>
+        <h2>Filme de Exemplo — reprodução pode ser paga</h2>
+        <p class="card-copy">Registro aprovado de fixture. Sem gênero ou disponibilidade inferidos.</p>
+        <button
+          class="action-button"
+          type="button"
+          data-playback-action="open_official"
+          data-message="A reprodução pode exigir pagamento; abrir no YouTube, sem promessa de gratuidade."
+          data-official-url="https://www.youtube.com/watch?v=fixture-film-payment"
+          data-video-id="fixture-film-payment"
+          aria-controls="resultado-fixture-film-payment"
+          aria-expanded="false"
+        >Ver opção oficial</button>
+        <section
+          class="playback-result"
+          id="resultado-fixture-film-payment"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        >
+          <p class="result-message" data-result-message></p>
+          <div class="simulated-player" data-simulated-player hidden>
+            <span class="player-mark" aria-hidden="true"></span>
+            <p>Player oficial simulado. Nenhuma mídia foi carregada.</p>
+          </div>
+          <div class="official-link-field" data-official-link-field hidden>
+            <label for="link-oficial-fixture-film-payment">Link oficial de exemplo (fixture; navegação externa desativada)</label>
+            <textarea id="link-oficial-fixture-film-payment" rows="2" readonly aria-describedby="aviso-link-fixture-film-payment">https://www.youtube.com/watch?v=fixture-film-payment</textarea>
+            <p id="aviso-link-fixture-film-payment" class="fine-print">Copie apenas para a validação posterior da Infinity. Este ID é fictício.</p>
+            <button class="select-link-button" type="button" data-select-link="link-oficial-fixture-film-payment">Selecionar URL</button>
+          </div>
+        </section>
+      </article>
+    
+      </div>
+      <p class="removed-note" role="note">1 cenário(s) privado(s) ou removido(s) omitido(s); não é item de catálogo e não recebe link de fallback.</p>
+    </section>
+    <section class="editorial-opt-in" aria-labelledby="editorial-opt-in-title">
+      <h2 id="editorial-opt-in-title">Amostra fictícia de QA</h2>
+      <p>Bancada local descartável: usa somente dados fictícios e registra destinos na própria página.</p>
+      <button
+        class="editorial-opt-in-button"
+        type="button"
+        data-editorial-demo-toggle
+        aria-controls="amostra-editorial-piloto"
+        aria-expanded="false"
+      >Exibir amostra fictícia de QA (4 títulos)</button>
+    </section>
+    <section
+      class="editorial-sample"
+      id="amostra-editorial-piloto"
+      aria-labelledby="amostra-editorial-titulo"
+      hidden
+    >
+      <h2 id="amostra-editorial-titulo" tabindex="-1">Amostra fictícia de QA — offline</h2>
+      
+      <p class="editorial-sample-note" role="note">Dados totalmente fictícios. A bancada não navega nem carrega mídia; o destino só aparece no registro local após ativação.</p>
+      <p class="editorial-filter-result" aria-live="polite">Filtro de QA local: 4 registros fictícios.</p>
+      <div class="editorial-grid">
+        
+      <article class="editorial-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Fixture fictício de QA</span>
+        </div>
+        <h3>Filme fictício de QA 1</h3>
+        <p class="card-copy">Dados fictícios; nada será aberto ou reproduzido.</p>
+        
+        <button
+          class="official-watch-link"
+          type="button"
+          data-qa-destination="https://www.youtube.com/watch?v=FakeID00001"
+          data-video-id="FakeID00001"
+          aria-label="Registrar destino fictício de Filme fictício de QA 1 no log local, sem navegar"
+        >Registrar destino local</button>
+        
+        
+      </article>
+    
+      <article class="editorial-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Fixture fictício de QA</span>
+        </div>
+        <h3>Filme fictício de QA 2</h3>
+        <p class="card-copy">Dados fictícios; nada será aberto ou reproduzido.</p>
+        
+        <button
+          class="official-watch-link"
+          type="button"
+          data-qa-destination="https://www.youtube.com/watch?v=FakeID00002"
+          data-video-id="FakeID00002"
+          aria-label="Registrar destino fictício de Filme fictício de QA 2 no log local, sem navegar"
+        >Registrar destino local</button>
+        
+        
+      </article>
+    
+      <article class="editorial-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Fixture fictício de QA</span>
+        </div>
+        <h3>Filme fictício de QA 3</h3>
+        <p class="card-copy">Dados fictícios; nada será aberto ou reproduzido.</p>
+        
+        <button
+          class="official-watch-link"
+          type="button"
+          data-qa-destination="https://www.youtube.com/watch?v=FakeID00003"
+          data-video-id="FakeID00003"
+          aria-label="Registrar destino fictício de Filme fictício de QA 3 no log local, sem navegar"
+        >Registrar destino local</button>
+        
+        
+      </article>
+    
+      <article class="editorial-card">
+        <div class="card-topline">
+          <span class="category-label">Filme completo</span>
+          <span class="fixture-label">Fixture fictício de QA</span>
+        </div>
+        <h3>Filme fictício de QA 4</h3>
+        <p class="card-copy">Dados fictícios; nada será aberto ou reproduzido.</p>
+        
+        <button
+          class="official-watch-link"
+          type="button"
+          data-qa-destination="https://www.youtube.com/watch?v=FakeID00004"
+          data-video-id="FakeID00004"
+          aria-label="Registrar destino fictício de Filme fictício de QA 4 no log local, sem navegar"
+        >Registrar destino local</button>
+        
+        
+      </article>
+    
+      </div>
+    
+    </section>
+    
+    <section class="editorial-opt-in qa-capture-panel" aria-labelledby="qa-capture-title">
+      <h2 id="qa-capture-title">Registro local de destinos</h2>
+      <p id="qa-capture-status" role="status" aria-live="polite">Nenhum destino registrado.</p>
+      <ol id="qa-navigation-log" data-qa-navigation-log></ol>
+    </section>
+        
+  </main>
+  <footer>
+    <div class="shell"><p>Bancada local: destinos capturados são texto, não navegação.</p></div>
+  </footer>
+  <script>
+    const editorialToggle = document.querySelector("[data-editorial-demo-toggle]");
+    const editorialPanel = document.getElementById("amostra-editorial-piloto");
+    editorialToggle.addEventListener("click", () => {
+      const isExpanded = editorialToggle.getAttribute("aria-expanded") === "true";
+      editorialPanel.hidden = isExpanded;
+      editorialToggle.setAttribute("aria-expanded", String(!isExpanded));
+      editorialToggle.textContent = isExpanded
+        ? "Exibir amostra fictícia de QA (4 títulos)"
+        : "Ocultar amostra fictícia de QA";
+      if (!isExpanded) {
+        editorialPanel.querySelector("h2").focus();
+      }
+    });
+    document.querySelectorAll("[data-playback-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const panel = document.getElementById(button.getAttribute("aria-controls"));
+        panel.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        panel.querySelector("[data-result-message]").textContent = button.dataset.message;
+        const simulatedPlayer = panel.querySelector("[data-simulated-player]");
+        const officialLink = panel.querySelector("[data-official-link-field]");
+        const isEmbed = button.dataset.playbackAction === "embed_official";
+        simulatedPlayer.hidden = !isEmbed;
+        officialLink.hidden = isEmbed;
+        if (!isEmbed) {
+          panel.querySelector("textarea").value = button.dataset.officialUrl;
+        }
+      });
+    });
+    document.querySelectorAll("[data-select-link]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const field = document.getElementById(button.dataset.selectLink);
+        field.focus();
+        field.select();
+      });
+    });
+    
+    const qaLog = document.getElementById("qa-navigation-log");
+    const qaStatus = document.getElementById("qa-capture-status");
+    const recordQaDestination = (videoId, destination) => {
+      const entry = document.createElement("li");
+      entry.textContent = `${videoId}: ${destination}`;
+      qaLog.append(entry);
+      qaStatus.textContent = `Destino registrado localmente: ${videoId}`;
+    };
+    document.querySelectorAll("[data-qa-destination]").forEach((button) => {
+      button.addEventListener("click", () => {
+        recordQaDestination(button.dataset.videoId, button.dataset.qaDestination);
+      });
+    });
+    document.querySelectorAll('[data-playback-action="open_official"]').forEach((button) => {
+      button.addEventListener("click", () => {
+        recordQaDestination(button.dataset.videoId, button.dataset.officialUrl);
+      });
+    });
+        
+  </script>
+</body>
+</html>

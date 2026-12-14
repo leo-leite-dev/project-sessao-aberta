@@ -1,0 +1,63 @@
+{
+  "_notice": "Cenários e IDs inteiramente fictícios. Nenhum player, navegador ou rede é usado.",
+  "embeddable": {
+    "id": "fixture-film-embed",
+    "title": "Filme de Exemplo — player permitido",
+    "decision": "approved",
+    "reason": "fixture",
+    "complete": true,
+    "authorized_source": true,
+    "upload_kind": "common_video",
+    "public": true,
+    "removed": false,
+    "playback": {"status": "available", "price": "unknown"}
+  },
+  "embedding_blocked": {
+    "id": "fixture-film-embed-blocked",
+    "title": "Filme de Exemplo — incorporação bloqueada",
+    "decision": "approved",
+    "reason": "fixture",
+    "complete": true,
+    "authorized_source": true,
+    "upload_kind": "common_video",
+    "public": true,
+    "removed": false,
+    "playback": {"status": "embedding_blocked", "price": "unknown"}
+  },
+  "region_unavailable": {
+    "id": "fixture-film-region-blocked",
+    "title": "Filme de Exemplo — indisponível nesta região",
+    "decision": "approved",
+    "reason": "fixture",
+    "complete": true,
+    "authorized_source": true,
+    "upload_kind": "common_video",
+    "public": true,
+    "removed": false,
+    "playback": {"status": "region_blocked", "price": "unknown"}
+  },
+  "paid": {
+    "id": "fixture-film-payment",
+    "title": "Filme de Exemplo — reprodução pode ser paga",
+    "decision": "approved",
+    "reason": "fixture",
+    "complete": true,
+    "authorized_source": true,
+    "upload_kind": "common_video",
+    "public": true,
+    "removed": false,
+    "playback": {"status": "available", "price": "payment_required"}
+  },
+  "removed": {
+    "id": "fixture-film-removed",
+    "title": "Filme de Exemplo — removido",
+    "decision": "approved",
+    "reason": "fixture",
+    "complete": true,
+    "authorized_source": true,
+    "upload_kind": "common_video",
+    "public": false,
+    "removed": true,
+    "playback": {"status": "unknown", "price": "unknown"}
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_notice": "Respostas inventadas para testes locais; não são respostas, IDs ou metadados reais do YouTube.",
+  "search_pages": [
+    {
+      "items": [
+        {"id": {"videoId": "fake-video-001"}},
+        {"id": {"videoId": "fake-video-001"}},
+        {"id": {"videoId": "fake-video-removed"}}
+      ],
+      "nextPageToken": "fake-next-page"
+    },
+    {
+      "items": [
+        {"id": {"videoId": "fake-video-002"}},
+        {"id": {"videoId": "fake-video-private"}},
+        {"id": {"videoId": "fake-video-foreign"}}
+      ]
+    }
+  ],
+  "video_details": [
+    {
+      "id": "fake-video-001",
+      "snippet": {"channelId": "fake-authorized-channel"},
+      "status": {"privacyStatus": "public"}
+    },
+    {
+      "id": "fake-video-002",
+      "snippet": {"channelId": "fake-authorized-channel"},
+      "status": {"privacyStatus": "public"}
+    },
+    {
+      "id": "fake-video-private",
+      "snippet": {"channelId": "fake-authorized-channel"},
+      "status": {"privacyStatus": "private"}
+    },
+    {
+      "id": "fake-video-foreign",
+      "snippet": {"channelId": "fake-other-channel"},
+      "status": {"privacyStatus": "public"}
+    }
+  ]
+}

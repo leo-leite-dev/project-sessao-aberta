@@ -1,0 +1,10 @@
+{
+  "_notice": "Resposta fictícia para testar o decoder HTTP; não contém dados reais do YouTube.",
+  "items": [
+    {
+      "id": "fixture-video-a",
+      "snippet": {"channelId": "fixture-channel-a"},
+      "status": {"privacyStatus": "public"}
+    }
+  ]
+}

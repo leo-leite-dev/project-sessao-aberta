@@ -1,0 +1,10 @@
+{
+  "_notice": "Preview inteiramente fictício para o CLI local; não são IDs nem respostas reais do YouTube.",
+  "items": [
+    {"id": "fixture-preview-film-a", "snippet": {"channelId": "fixture-source-a"}, "status": {"privacyStatus": "public"}},
+    {"id": "fixture-preview-film-b", "snippet": {"channelId": "fixture-source-a"}, "status": {"privacyStatus": "public"}},
+    {"id": "fixture-preview-short-a", "snippet": {"channelId": "fixture-source-b"}, "status": {"privacyStatus": "public"}},
+    {"id": "fixture-preview-short-b", "snippet": {"channelId": "fixture-source-b"}, "status": {"privacyStatus": "public"}},
+    {"id": "fixture-preview-negative", "snippet": {"channelId": "fixture-source-c"}, "status": {"privacyStatus": "public"}}
+  ]
+}

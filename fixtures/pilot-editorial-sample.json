@@ -1,0 +1,45 @@
+{
+  "_notice": "Amostra não fictícia e separada dos fixtures sintéticos: títulos e IDs reais da lista PILOTO PRIVADO AUTORIZADO no roteiro do projeto. Contém somente os quatro títulos editoriais selecionados e o tutorial de controle, com os links de fonte já registrados naquele roteiro. Serve apenas ao teste offline de seleção; não substitui aprovação pública, não comprova disponibilidade/reprodução e não autoriza chamadas de rede.",
+  "approved": [
+    {
+      "title": "Stalker",
+      "youtube_id": "UPerb922QGM",
+      "sources": [
+        "https://www.mosfilm.ru/cinema/films/stalker/",
+        "https://www.youtube.com/watch?v=UPerb922QGM"
+      ]
+    },
+    {
+      "title": "White Tiger",
+      "youtube_id": "soRIjIJAUfA",
+      "sources": [
+        "https://mosfilm.ru/about/news/mosfilm-zapustil-angloyazychnyy-kanal-v-youtube/",
+        "https://www.youtube.com/watch?v=soRIjIJAUfA"
+      ]
+    },
+    {
+      "title": "Sintel",
+      "youtube_id": "eRsGyueVLvQ",
+      "sources": [
+        "https://studio.blender.org/projects/sintel/",
+        "https://www.youtube.com/watch?v=eRsGyueVLvQ"
+      ]
+    },
+    {
+      "title": "Spring",
+      "youtube_id": "WhWc3b3KhnY",
+      "sources": [
+        "https://studio.blender.org/projects/spring/pages/about/",
+        "https://www.youtube.com/watch?v=WhWc3b3KhnY"
+      ]
+    }
+  ],
+  "control_negative": {
+    "title": "First Steps",
+    "youtube_id": "MF1qEhBSfq4",
+    "sources": [
+      "https://studio.blender.org/training/blender-2-8-fundamentals/first-steps/",
+      "https://www.youtube.com/watch?v=MF1qEhBSfq4"
+    ]
+  }
+}

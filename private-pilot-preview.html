@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Sessão Aberta — primeira demo privada</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17313a;
+      --muted: #4b6268;
+      --paper: #f4f3ed;
+      --surface: #fff;
+      --line: #c7d2d1;
+      --accent: #075e63;
+      --accent-strong: #06484c;
+      --notice: #fff2cf;
+      --notice-ink: #49370b;
+      --positive: #165a3d;
+      --negative: #8a3030;
+      font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button {
+      min-height: 48px;
+      border: 2px solid transparent;
+      border-radius: .55rem;
+      padding: .65rem .95rem;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:hover { background: var(--accent-strong); }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    button.secondary { border-color: var(--accent); color: var(--accent-strong); background: #fff; }
+    button.danger { background: var(--negative); }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #9a5b00;
+      outline-offset: 3px;
+    }
+    a { color: var(--accent-strong); }
+    .shell { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+    .skip-link { position: absolute; top: -5rem; left: 1rem; z-index: 5; padding: .7rem; color: #fff; background: var(--accent-strong); }
+    .skip-link:focus { top: 1rem; }
+    .masthead { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .masthead-inner { min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .7rem; }
+    .brand { display: flex; align-items: baseline; gap: .7rem; font-size: 1.1rem; font-weight: 800; letter-spacing: -.025em; }
+    .brand small { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .offline-badge { border: 1px solid #8baead; border-radius: 99px; padding: .3rem .65rem; color: var(--accent-strong); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+    main { padding-block: 1.5rem 3rem; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(15rem, .6fr); align-items: end; gap: 1.5rem; padding: clamp(1.25rem, 4vw, 3rem); border-radius: 1rem; background: #e5efeb; }
+    .eyebrow { margin: 0 0 .45rem; color: var(--accent-strong); font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { max-width: 14ch; margin: 0; font-size: clamp(2rem, 6vw, 3.65rem); line-height: 1.05; letter-spacing: -.045em; }
+    .hero-copy { max-width: 40rem; margin: .85rem 0 0; color: var(--muted); }
+    .hero-note { margin: 0; padding: 1rem; border-left: .25rem solid var(--accent); background: rgba(255,255,255,.72); }
+    .navigation { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.2rem 0; }
+    .navigation button[aria-pressed="true"] { color: #fff; background: var(--accent-strong); }
+    .status-line { min-height: 1.6rem; margin: .4rem 0 1rem; color: var(--muted); }
+    .view-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1.25rem; margin: 2rem 0 1rem; }
+    .view-heading h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -.025em; }
+    .view-heading p { margin: 0; color: var(--muted); }
+    .filter-panel, .panel, .detail-panel, .review-card, .film-card, .empty-state { border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); }
+    .filter-panel { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(4, minmax(8rem, 1fr)); gap: .8rem; padding: 1rem; }
+    .field { display: grid; align-content: start; gap: .3rem; }
+    .field label { font-size: .82rem; font-weight: 750; }
+    input, select { width: 100%; min-height: 48px; border: 1px solid #71868a; border-radius: .45rem; padding: .55rem .65rem; color: var(--ink); background: #fff; }
+    .shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+    .shelf { min-width: 0; padding: 1rem; border-radius: .8rem; background: #e9f1ef; }
+    .shelf h3 { margin: 0 0 .25rem; font-size: 1rem; }
+    .shelf p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
+    .shelf-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .shelf-list button { min-height: 40px; padding: .45rem .65rem; font-size: .88rem; }
+    .film-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .film-card { display: flex; flex-direction: column; min-width: 0; padding: 1rem; box-shadow: 0 2px 8px rgb(23 49 58 / 5%); }
+    .card-topline { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .pill { display: inline-flex; align-items: center; min-height: 1.8rem; border-radius: 99px; padding: .2rem .6rem; background: #dcece8; color: #164844; font-size: .75rem; font-weight: 750; }
+    .pill.muted { background: #edf0ef; color: #384f54; }
+    .film-card h3 { margin: .8rem 0 .35rem; font-size: 1.15rem; line-height: 1.3; }
+    .film-card p { color: var(--muted); }
+    .film-card .summary { flex: 1; margin: 0 0 .8rem; }
+    .meta-line { margin: .2rem 0; font-size: .88rem; }
+    .film-card button { width: 100%; margin-top: .8rem; }
+    .empty-state { padding: 1.1rem; border-left: .25rem solid #9a7212; background: var(--notice); color: var(--notice-ink); }
+    .review-toolbar { display: flex; align-items: end; gap: .8rem; margin-bottom: 1rem; }
+    .review-list { display: grid; gap: .75rem; }
+    .import-panel { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: #e9f1ef; }
+    .import-panel p { flex: 1 1 18rem; margin: 0; color: var(--muted); }
+    .import-panel [role="status"] { flex-basis: 100%; }
+    .panel { padding: 1rem; }
+    .review-card { padding: 1rem; }
+    .review-card h3 { margin: .6rem 0 .2rem; }
+    .review-card p { margin: .3rem 0; color: var(--muted); }
+    .evidence-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem 1rem; margin: .75rem 0; }
+    .evidence-grid div { min-width: 0; }
+    .evidence-grid dt { color: var(--muted); font-size: .74rem; font-weight: 750; text-transform: uppercase; }
+    .evidence-grid dd, .detail-grid span { margin: 0; overflow-wrap: anywhere; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+    .detail-panel { padding: clamp(1rem, 3vw, 1.5rem); }
+    .detail-header { display: flex; align-items: start; justify-content: space-between; gap: .8rem; }
+    .detail-header h2 { margin: .35rem 0; font-size: clamp(1.5rem, 4vw, 2.3rem); }
+    .detail-header h2:focus { outline: 3px solid #9a5b00; outline-offset: 4px; }
+    .detail-summary { max-width: 65ch; color: var(--muted); }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.5rem; margin: 1rem 0; }
+    .detail-grid p { margin: 0; }
+    .detail-grid strong { display: block; font-size: .78rem; text-transform: uppercase; }
+    .playback-box { margin-top: 1.2rem; padding: 1rem; border: 1px solid #8baead; border-radius: .65rem; background: #f5faf8; }
+    .mock-player { display: grid; min-height: 8rem; place-content: center; justify-items: center; gap: .5rem; margin-top: .7rem; border: 1px dashed #789391; border-radius: .5rem; padding: 1rem; background: #e9f1ef; text-align: center; }
+    .mock-player p { margin: 0; }
+    .player-mark { width: 2rem; height: 2rem; border: 2px solid var(--accent); border-radius: 50%; }
+    .fine-print { color: var(--muted); font-size: .88rem; }
+    footer { border-top: 1px solid var(--line); padding-block: 1rem 2rem; color: var(--muted); }
+    footer p { margin: .3rem 0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) {
+      .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .film-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 1.25rem, 76rem); }
+      .masthead-inner { align-items: start; flex-wrap: wrap; }
+      .brand { flex-direction: column; gap: 0; }
+      .hero { grid-template-columns: 1fr; gap: 1rem; }
+      .shelves, .film-grid, .detail-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .filter-panel { grid-template-columns: 1fr; }
+      .review-toolbar { align-items: stretch; flex-direction: column; }
+      .detail-header { flex-direction: column-reverse; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">Sessão Aberta <small>cinema completo, com curadoria</small></div>
+      <span class="offline-badge">Demo privada · offline</span>
+    </div>
+  </header>
+  <main class="shell" id="conteudo">
+    <section class="hero" aria-labelledby="titulo-principal">
+      <div>
+        <p class="eyebrow">Uma vitrine feita por pessoas</p>
+        <h1 id="titulo-principal">Histórias inteiras. Escolhas transparentes.</h1>
+        <p class="hero-copy">Descubra filmes completos selecionados pela curadoria. Origem, ficha e reprodução ficam separadas — sem busca genérica de vídeos.</p>
+      </div>
+      <p class="hero-note"><strong>Ambiente de demonstração.</strong><br>Todos os títulos, canais e metadados são fictícios. Busca, revisão e reprodução rodam só nesta página.</p>
+    </section>
+    <nav class="navigation" aria-label="Áreas da demo">
+      <button type="button" data-view-tab="catalog" aria-pressed="true">Vitrine</button>
+      <button type="button" data-view-tab="curation" aria-pressed="false">Curadoria</button>
+      <button type="button" data-view-tab="about" aria-pressed="false">Como funciona</button>
+    </nav>
+    <p class="status-line" id="demo-status" role="status" aria-live="polite">Catálogo local carregado com registros fictícios.</p>
+
+    <section id="catalog-view" data-view="catalog" aria-labelledby="catalog-title">
+      <div class="view-heading">
+        <div><p class="eyebrow">Vitrine curada</p><h2 id="catalog-title">Encontre seu próximo filme</h2></div>
+        <p id="catalog-count" aria-live="polite"></p>
+      </div>
+      <div class="filter-panel" aria-label="Busca e filtros locais">
+        <div class="field"><label for="catalog-search">Buscar no catálogo</label><input id="catalog-search" type="search" autocomplete="off" placeholder="Título, tema ou canal fictício"></div>
+        <div class="field"><label for="genre-filter">Gênero</label><select id="genre-filter"><option value="">Todos</option><option>Drama</option><option>Aventura</option><option>Família</option><option>Fantasia</option><option>Mistério</option><option>Documentário</option></select></div>
+        <div class="field"><label for="decade-filter">Década</label><select id="decade-filter"><option value="">Todas</option><option>1990s</option><option>2000s</option><option>2010s</option><option>2020s</option></select></div>
+        <div class="field"><label for="duration-filter">Duração</label><select id="duration-filter"><option value="">Todas</option><option value="curta">Curta · até 40 min</option><option value="média">Média · 41–70 min</option><option value="longa">Longa · acima de 70 min</option></select></div>
+        <div class="field"><label for="language-filter">Idioma confirmado</label><select id="language-filter"><option value="">Todos</option><option>Português</option><option>Espanhol</option><option>Inglês</option></select></div>
+      </div>
+      <div class="shelves" aria-label="Prateleiras editoriais">
+        <section class="shelf" aria-labelledby="featured-title"><h3 id="featured-title">Escolhas da curadoria</h3><p>Uma entrada para começar.</p><div class="shelf-list" id="featured-shelf"></div></section>
+        <section class="shelf" aria-labelledby="shorts-title"><h3 id="shorts-title">Curtas completos</h3><p>Filmes inteiros, sem corte por duração mínima.</p><div class="shelf-list" id="shorts-shelf"></div></section>
+      </div>
+      <div id="catalog-grid" class="film-grid" aria-label="Filmes aprovados"></div>
+      <div class="empty-state" id="catalog-empty" role="status" hidden><p>Nenhum filme corresponde a esta busca. Limpe um ou mais filtros para tentar novamente.</p><button type="button" class="secondary" id="clear-filters">Limpar busca e filtros</button></div>
+      <section class="detail-panel" id="film-detail" aria-labelledby="detail-title" hidden>
+        <div class="detail-header"><div><p class="eyebrow">Ficha editorial fictícia</p><h2 id="detail-title" tabindex="-1"></h2></div><button type="button" class="secondary" id="close-detail">Voltar à vitrine</button></div>
+        <p class="detail-summary" id="detail-summary"></p>
+        <div class="detail-grid" id="detail-metadata"></div>
+        <div class="playback-box">
+          <h3>Reprodução</h3>
+          <p id="playback-copy">A reprodução só é simulada após ação deliberada.</p>
+          <button type="button" id="simulate-watch">Simular assistir</button>
+          <button type="button" class="secondary" id="record-fallback" hidden>Registrar intenção de abrir a fonte (sem navegar)</button>
+          <button type="button" class="secondary" id="simulate-failure">Simular falha de reprodução</button>
+          <div class="mock-player" id="mock-player" aria-live="polite" hidden><span class="player-mark" aria-hidden="true"></span><p>Nenhum vídeo, iframe ou mídia foi carregado.</p></div>
+        </div>
+        <p class="fine-print">Fonte e canal são metadados fictícios de curadoria. Nenhum link externo está ativo.</p>
+        <button type="button" class="danger" id="suspend-film">Suspender esta ficha</button>
+      </section>
+    </section>
+
+    <section id="curation-view" data-view="curation" aria-labelledby="curation-title" hidden>
+      <div class="view-heading"><div><p class="eyebrow">Área de operação local</p><h2 id="curation-title">Revisar antes de publicar</h2></div><p>Esta demo não publica nem persiste alterações.</p></div>
+      <p class="panel fine-print">Aprovação exige confirmação humana de filme completo, upload comum, origem autorizada e estado público. Trailer, duplicata e incerteza ficam fora. As notas abaixo são fixtures sintéticas, não respostas da API.</p>
+      <div class="import-panel"><p><strong>Descoberta local:</strong> carregue a pequena amostra de fixtures nesta sessão. Nenhuma busca remota é feita.</p><button type="button" id="import-sample">Importar amostra fictícia local</button><p id="import-summary" role="status" aria-live="polite">A amostra ainda não foi importada para a fila de revisão.</p></div>
+      <div class="review-toolbar"><div class="field"><label for="queue-filter">Mostrar estado</label><select id="queue-filter"><option value="candidate">Candidatos</option><option value="review">Em revisão</option><option value="approved">Aprovados</option><option value="rejected">Reprovados</option><option value="suspended">Suspensos</option><option value="all">Todos</option></select></div><p id="queue-count" aria-live="polite"></p></div>
+      <div class="review-list" id="review-list"></div>
+      <p class="empty-state" id="queue-empty" role="status" hidden>Nenhum título neste estado. Troque o filtro para consultar outros registros.</p>
+    </section>
+
+    <section id="about-view" data-view="about" aria-labelledby="about-title" hidden>
+      <div class="view-heading"><div><p class="eyebrow">Escopo desta revisão</p><h2 id="about-title">O catálogo é curado; a busca é local.</h2></div></div>
+      <div class="panel">
+        <p>O fluxo usa fixtures fictícias para descoberta, revisão, aprovação, vitrine, ficha e simulação de reprodução. Preço e região afetam a explicação de reprodução, não a elegibilidade editorial. Idioma, áudio e legenda só viram filtro quando constam como confirmados.</p>
+        <p>Não há API, credencial, rede, mídia, iframe, persistência, conta pública ou publicação. A ação de fallback registra uma intenção fictícia em texto; nunca abre um destino.</p>
+        <p>As mudanças feitas durante a sessão existem apenas na memória da página e desaparecem ao recarregar. Isso não é fila de moderação nem banco de produção.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell"><p><strong>Sessão Aberta — demo privada e local.</strong> A disponibilidade depende da fonte oficial; nenhum estado fictício promete reprodução real ou gratuidade.</p><p>Somente dados de demonstração. Não abrir fora de ambiente descartável com saída de rede bloqueada.</p></div></footer>
+  <script>window.DEMO_FILMS = [{"id":"fake-approved-001","title":"A Travessia de Papel","decision":"approved","reason":"confirmado","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"unknown","price":"unknown"},"duration_minutes":38,"summary":"Uma restauradora encontra cartas que ligam duas cidades costeiras.","genres":["Drama"],"year":2024,"format":"Curta-metragem","language":{"confirmed":true,"name":"Português"},"audio":"Áudio original em português","subtitles":"Legendas em português confirmadas","channel":"Estúdio Aurora (fictício)","source":"Arquivo editorial Aurora — fonte fictícia","source_date":"2026-12-14","evidence":"Ficha de origem fictícia e filme completo confirmados pela curadoria de demonstração.","operator":"Curadoria local (demo)","work_key":"paper-crossing","workflow_status":"approved"},{"id":"fake-approved-002","title":"Jardim Depois da Chuva","decision":"approved","reason":"confirmado","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":147,"summary":"Uma família reabre o jardim comunitário depois de uma longa estiagem.","genres":["Drama","Família"],"year":2018,"format":"Longa-metragem","language":{"confirmed":true,"name":"Português"},"audio":"Áudio original em português","subtitles":"Não confirmado","channel":"Casa do Ipê (fictício)","source":"Arquivo editorial Ipê — fonte fictícia","source_date":"2026-12-14","evidence":"Registro sintético de origem autorizada e obra integral.","operator":"Curadoria local (demo)","work_key":"garden-after-rain","workflow_status":"approved"},{"id":"fake-approved-003","title":"O Farol de Vidro","decision":"approved","reason":"confirmado; preço desconhecido","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"embedding_blocked","price":"unknown"},"duration_minutes":96,"summary":"Uma equipe segue sinais luminosos encontrados num farol desativado.","genres":["Fantasia","Mistério"],"year":1996,"format":"Longa-metragem","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Arquivo do Farol (fictício)","source":"Registro de curadoria fictício","source_date":"2026-12-14","evidence":"Obra integral e origem autorizada em dados sintéticos.","operator":"Curadoria local (demo)","work_key":"glass-lighthouse","workflow_status":"approved"},{"id":"fake-approved-004","title":"Mapa das Nuvens","decision":"approved","reason":"confirmado; player indica cobrança","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"payment_required","price":"payment_required"},"duration_minutes":103,"summary":"Uma cartógrafa procura a vila ausente de todos os mapas da região.","genres":["Aventura"],"year":2022,"format":"Longa-metragem","language":{"confirmed":true,"name":"Espanhol"},"audio":"Áudio original em espanhol","subtitles":"Legendas em português confirmadas","channel":"Mapa Aberto (fictício)","source":"Arquivo editorial Mapa Aberto — fonte fictícia","source_date":"2026-12-14","evidence":"Obra integral e origem autorizada em dados sintéticos; preço não decide catálogo.","operator":"Curadoria local (demo)","work_key":"clouds-map","workflow_status":"approved"},{"id":"fake-approved-005","title":"A Ilha ao Longe","decision":"approved","reason":"confirmado; player bloqueia reprodução nesta região","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"region_blocked","price":"unknown"},"duration_minutes":88,"summary":"Uma pesquisadora retorna à ilha onde a estação meteorológica foi abandonada.","genres":["Documentário","Mistério"],"year":2007,"format":"Longa-metragem","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Ilha Distante (fictício)","source":"Registro de curadoria fictício","source_date":"2026-12-14","evidence":"Obra integral e origem autorizada em dados sintéticos; região não decide catálogo.","operator":"Curadoria local (demo)","work_key":"distant-island","workflow_status":"approved"},{"id":"fake-rejected-001","title":"Filme Completo — Trailer Oficial","decision":"rejected","reason":"trailer","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":3,"workflow_status":"rejected","work_key":"fake-rejected-001","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"trailer","operator":"Operador não confirmado"},{"id":"fake-rejected-002","title":"Filme completo (resumo em 12 minutos)","decision":"rejected","reason":"resumo","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":12,"workflow_status":"rejected","work_key":"fake-rejected-002","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"resumo","operator":"Operador não confirmado"},{"id":"fake-rejected-003","title":"Longa integral — republicado sem origem","decision":"rejected","reason":"origem_nao_confiavel","complete":true,"authorized_source":false,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":104,"workflow_status":"rejected","work_key":"fake-rejected-003","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"origem_nao_confiavel","operator":"Operador não confirmado"},{"id":"fake-rejected-004","title":"Aventura Completa — episódio especial","decision":"rejected","reason":"episodio","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":42,"workflow_status":"rejected","work_key":"fake-rejected-004","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"episodio","operator":"Operador não confirmado"},{"id":"fake-rejected-005","title":"Canção original — vídeo musical","decision":"rejected","reason":"musica","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":4,"workflow_status":"rejected","work_key":"fake-rejected-005","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"musica","operator":"Operador não confirmado"},{"id":"fake-rejected-006","title":"Clipes do longa — cenas favoritas","decision":"rejected","reason":"clipe","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":9,"workflow_status":"rejected","work_key":"fake-rejected-006","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"clipe","operator":"Operador não confirmado"},{"id":"fake-rejected-007","title":"Canal de curiosidades — assunto genérico","decision":"rejected","reason":"video_generico","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":16,"workflow_status":"rejected","work_key":"fake-rejected-007","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"video_generico","operator":"Operador não confirmado"},{"id":"fake-rejected-008","title":"Compra do filme — loja YouTube Filmes","decision":"rejected","reason":"youtube_filmes_store","complete":true,"authorized_source":true,"upload_kind":"youtube_filmes_store","public":true,"removed":false,"playback":{"status":"payment_required","price":"payment_required"},"duration_minutes":101,"workflow_status":"rejected","work_key":"fake-rejected-008","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"youtube_filmes_store","operator":"Operador não confirmado"},{"id":"fake-rejected-009","title":"Longa confirmado — removido","decision":"rejected","reason":"removido","complete":true,"authorized_source":true,"upload_kind":"common_video","public":false,"removed":true,"playback":{"status":"unknown","price":"unknown"},"duration_minutes":95,"workflow_status":"suspended","work_key":"fake-rejected-009","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"removido","operator":"Operador não confirmado"},{"id":"fake-rejected-010","title":"Longa confirmado — privado","decision":"rejected","reason":"privado","complete":true,"authorized_source":true,"upload_kind":"common_video","public":false,"removed":false,"playback":{"status":"unknown","price":"unknown"},"duration_minutes":93,"workflow_status":"suspended","work_key":"fake-rejected-010","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"privado","operator":"Operador não confirmado"},{"id":"fake-rejected-011","title":"Filme completo — upload incompleto","decision":"rejected","reason":"incompleto","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":67,"workflow_status":"rejected","work_key":"fake-rejected-011","summary":"Resumo editorial não confirmado.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem não confirmada","source_date":"Não confirmado","evidence":"incompleto","operator":"Operador não confirmado"},{"id":"fake-uncertain-001","title":"Drama Integral — versão editada sem integridade confirmada","decision":"uncertain","reason":"integridade_nao_confirmada","complete":null,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"no_price_indicated"},"duration_minutes":91,"summary":"A versão editada não tem integridade confirmada.","genres":[],"year":null,"format":"Não confirmado","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Canal não confirmado","source":"Origem em revisão","source_date":"2026-12-14","evidence":"Integridade e condição de filme completo não confirmadas.","operator":"Operador fictício: Joana","work_key":"uncertain-edit","workflow_status":"review"},{"id":"fake-candidate-001","title":"Cartas de Sal","decision":"uncertain","reason":"Filme completo e origem fictícia confirmados; aguarda revisão humana.","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"unknown"},"duration_minutes":38,"workflow_status":"discovered","work_key":"salt-letters","summary":"Uma cozinheira atravessa o litoral para devolver um caderno de receitas.","genres":["Drama","Aventura"],"year":2025,"format":"Curta-metragem","language":{"confirmed":true,"name":"Português"},"audio":"Áudio original em português","subtitles":"Legendas em português confirmadas","channel":"Maré Baixa Filmes (fictício)","source":"Caderno de origem Maré Baixa — fonte fictícia","source_date":"2026-12-14","evidence":"Registro e integridade fictícios confirmados; decisão editorial ainda depende de revisão humana.","operator":"Operador fictício: Joana"},{"id":"fake-candidate-trailer-001","title":"Jardim Depois da Chuva — trailer oficial","decision":"uncertain","reason":"Trailer parecido com o título completo; não é o filme inteiro.","complete":false,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"available","price":"unknown"},"duration_minutes":3,"workflow_status":"discovered","work_key":"garden-after-rain-trailer","summary":"Peça curta de divulgação; não corresponde à obra integral.","genres":["Drama"],"year":2018,"format":"Trailer","language":{"confirmed":false,"name":""},"audio":"Não confirmado","subtitles":"Não confirmado","channel":"Casa do Ipê (fictício)","source":"Arquivo de triagem fictício","source_date":"2026-12-14","evidence":"Duração e conteúdo indicam trailer; não elegível como filme completo.","operator":"Operador fictício: Joana"},{"id":"fake-candidate-duplicate-001","title":"Cartas de Sal — outro envio","decision":"uncertain","reason":"Possível duplicata do mesmo filme; manter fora até decisão.","complete":true,"authorized_source":true,"upload_kind":"common_video","public":true,"removed":false,"playback":{"status":"unknown","price":"unknown"},"duration_minutes":38,"workflow_status":"discovered","work_key":"salt-letters","duplicate_of":"fake-candidate-001","summary":"Segundo registro do mesmo filme candidato; possível duplicata.","genres":["Drama","Aventura"],"year":2025,"format":"Curta-metragem","language":{"confirmed":true,"name":"Português"},"audio":"Áudio original em português","subtitles":"Legendas em português confirmadas","channel":"Espelho da Maré (fictício)","source":"Arquivo de triagem fictício","source_date":"2026-12-14","evidence":"Chave de obra coincide com outro candidato; confirmar duplicidade antes de qualquer aprovação.","operator":"Operador fictício: Joana"}];</script>
+  <script>(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.SessaoAbertaDemo = api;
+  }
+})(globalThis, function () {
+  "use strict";
+
+  const normalizeText = (value) =>
+    String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR")
+      .trim();
+
+  const decadeOf = (year) =>
+    Number.isInteger(year) ? `${Math.floor(year / 10) * 10}s` : "";
+
+  const durationBand = (minutes) => {
+    if (!Number.isFinite(minutes)) return "";
+    if (minutes <= 40) return "curta";
+    if (minutes <= 70) return "média";
+    return "longa";
+  };
+
+  const hasEditorialEvidence = (film) =>
+    film.complete === true &&
+    film.authorized_source === true &&
+    film.upload_kind === "common_video" &&
+    film.public === true &&
+    film.removed === false &&
+    !film.duplicate_of;
+
+  const canApprove = (film, films) => {
+    if (film.workflow_status !== "review" || !hasEditorialEvidence(film)) {
+      return false;
+    }
+    return !films.some(
+      (other) =>
+        other.id !== film.id &&
+        other.workflow_status === "approved" &&
+        other.work_key &&
+        other.work_key === film.work_key,
+    );
+  };
+
+  const isCatalogEligible = (film) =>
+    film.workflow_status === "approved" &&
+    film.decision === "approved" &&
+    hasEditorialEvidence(film);
+
+  class DemoEngine {
+    constructor(films) {
+      this.films = films.map((film) => ({ ...film }));
+    }
+
+    getFilm(id) {
+      return this.films.find((film) => film.id === id) ?? null;
+    }
+
+    importSample() {
+      let imported = 0;
+      for (const film of this.films) {
+        if (film.workflow_status === "discovered") {
+          film.workflow_status = "candidate";
+          imported += 1;
+        }
+      }
+      return imported;
+    }
+
+    startReview(id) {
+      const film = this.getFilm(id);
+      if (!film || film.workflow_status !== "candidate") return false;
+      film.workflow_status = "review";
+      return true;
+    }
+
+    canApprove(id) {
+      const film = this.getFilm(id);
+      return Boolean(film && canApprove(film, this.films));
+    }
+
+    approve(id, operator = "Curadoria local (demo)") {
+      const film = this.getFilm(id);
+      if (!film || !canApprove(film, this.films)) return false;
+      film.decision = "approved";
+      film.workflow_status = "approved";
+      film.reviewed_by = operator;
+      film.reviewed_on = "2026-12-14";
+      return true;
+    }
+
+    reject(id, reason) {
+      const film = this.getFilm(id);
+      if (
+        !film ||
+        !["candidate", "review"].includes(film.workflow_status)
+      ) {
+        return false;
+      }
+      film.decision = "rejected";
+      film.workflow_status = "rejected";
+      film.reason = reason || film.reason || "Reprovado na revisão local.";
+      return true;
+    }
+
+    suspend(id, reason = "Suspenso para revalidação local.") {
+      const film = this.getFilm(id);
+      if (!film || film.workflow_status !== "approved") return false;
+      film.workflow_status = "suspended";
+      film.public = false;
+      film.suspension_reason = reason;
+      return true;
+    }
+
+    catalog(filters = {}) {
+      const query = normalizeText(filters.query);
+      const seenWorks = new Set();
+      const results = [];
+      for (const film of this.films) {
+        if (!isCatalogEligible(film)) continue;
+        const searchText = normalizeText(
+          [
+            film.title,
+            film.summary,
+            film.channel,
+            ...(film.genres || []),
+            film.format,
+          ].join(" "),
+        );
+        if (query && !searchText.includes(query)) continue;
+        if (
+          filters.genre &&
+          !(film.genres || []).includes(filters.genre)
+        ) {
+          continue;
+        }
+        if (filters.decade && decadeOf(film.year) !== filters.decade) {
+          continue;
+        }
+        if (
+          filters.duration &&
+          durationBand(film.duration_minutes) !== filters.duration
+        ) {
+          continue;
+        }
+        if (filters.language) {
+          if (
+            film.language?.confirmed !== true ||
+            film.language.name !== filters.language
+          ) {
+            continue;
+          }
+        }
+        const workKey = film.work_key || film.id;
+        if (seenWorks.has(workKey)) continue;
+        seenWorks.add(workKey);
+        results.push(film);
+      }
+      return results;
+    }
+
+    resolvePlayback(id) {
+      const film = this.getFilm(id);
+      if (!film || !isCatalogEligible(film)) {
+        return {
+          kind: "unavailable",
+          message: "Esta ficha não está disponível no catálogo curado.",
+        };
+      }
+      const status = film.playback?.status || "unknown";
+      const price = film.playback?.price || "unknown";
+      if (status === "available" && price !== "payment_required") {
+        return {
+          kind: "simulated-player",
+          message:
+            "Simulação do player oficial: nenhum vídeo, iframe ou mídia foi carregado.",
+        };
+      }
+      if (status === "embedding_blocked") {
+        return {
+          kind: "fallback",
+          message:
+            "A incorporação está bloqueada. A demo registra a intenção de abrir a fonte, sem navegar nem contornar a restrição.",
+        };
+      }
+      if (status === "region_blocked") {
+        return {
+          kind: "fallback",
+          message:
+            "A disponibilidade regional não foi confirmada. A demo não promete reprodução.",
+        };
+      }
+      if (status === "payment_required" || price === "payment_required") {
+        return {
+          kind: "fallback",
+          message:
+            "A reprodução pode exigir pagamento. A demo não promete gratuidade.",
+        };
+      }
+      return {
+        kind: "fallback",
+        message:
+          "O estado de reprodução não foi confirmado. A demo registra a intenção sem abrir um destino.",
+      };
+    }
+  }
+
+  return {
+    DemoEngine,
+    canApprove,
+    decadeOf,
+    durationBand,
+    hasEditorialEvidence,
+    isCatalogEligible,
+    normalizeText,
+  };
+});
+
+if (
+  typeof document !== "undefined" &&
+  Array.isArray(globalThis.DEMO_FILMS)
+) {
+  const engine = new globalThis.SessaoAbertaDemo.DemoEngine(
+    globalThis.DEMO_FILMS,
+  );
+  const byId = (id) => document.getElementById(id);
+  const statusLine = byId("demo-status");
+  const catalogGrid = byId("catalog-grid");
+  const catalogEmpty = byId("catalog-empty");
+  const queueList = byId("review-list");
+  const queueEmpty = byId("queue-empty");
+  let selectedFilmId = null;
+  let returnFocus = null;
+
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    if (className) element.className = className;
+    return element;
+  };
+
+  const setStatus = (message) => {
+    statusLine.textContent = message;
+  };
+
+  const displayLanguage = (film) =>
+    film.language?.confirmed === true && film.language.name
+      ? film.language.name
+      : "Não confirmado";
+
+  const playbackLabel = (film) => {
+    const status = film.playback?.status || "unknown";
+    const price = film.playback?.price || "unknown";
+    if (status === "region_blocked") return "Região não confirmada";
+    if (status === "embedding_blocked") return "Incorporação limitada";
+    if (status === "payment_required" || price === "payment_required") {
+      return "Pode exigir pagamento";
+    }
+    if (status === "available") return "Player simulado";
+    return "Disponibilidade não confirmada";
+  };
+
+  const switchView = (view) => {
+    const activeView = view === "detail" ? "catalog" : view;
+    document.querySelectorAll("[data-view]").forEach((panel) => {
+      panel.hidden = panel.dataset.view !== activeView;
+    });
+    document.querySelectorAll("[data-view-tab]").forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.viewTab === activeView),
+      );
+    });
+    if (view !== "detail") {
+      selectedFilmId = null;
+      byId("film-detail").hidden = true;
+    }
+    if (view === "catalog") renderCatalog();
+    if (view === "curation") renderQueue();
+  };
+
+  const addMeta = (parent, label, value) => {
+    const wrapper = make("div");
+    wrapper.append(make("strong", label), make("span", value || "Não confirmado"));
+    parent.append(wrapper);
+  };
+
+  const openDetail = (film, trigger) => {
+    selectedFilmId = film.id;
+    returnFocus = trigger || null;
+    switchView("detail");
+    byId("film-detail").hidden = false;
+    byId("detail-title").textContent = film.title;
+    byId("detail-summary").textContent = film.summary || "Resumo não confirmado.";
+    const metadata = byId("detail-metadata");
+    metadata.replaceChildren();
+    addMeta(metadata, "Gênero", film.genres?.length ? film.genres.join(", ") : "Não confirmado");
+    addMeta(metadata, "Ano", film.year || "Não confirmado");
+    addMeta(
+      metadata,
+      "Duração",
+      Number.isFinite(film.duration_minutes)
+        ? `${film.duration_minutes} min · ${film.format || "formato não confirmado"}`
+        : "Não confirmado",
+    );
+    addMeta(metadata, "Idioma confirmado", displayLanguage(film));
+    addMeta(metadata, "Áudio", film.audio || "Não confirmado");
+    addMeta(metadata, "Legendas", film.subtitles || "Não confirmado");
+    addMeta(metadata, "Canal de origem", film.channel);
+    addMeta(metadata, "Fonte editorial", film.source);
+    addMeta(metadata, "Data da nota fictícia", film.source_date);
+    addMeta(metadata, "Evidência editorial", film.evidence);
+    addMeta(metadata, "Operador fictício", film.reviewed_by || film.operator);
+    addMeta(metadata, "Reprodução", playbackLabel(film));
+    byId("playback-copy").textContent =
+      "A ação abaixo usa somente o estado fictício deste registro.";
+    byId("mock-player").hidden = true;
+    byId("record-fallback").hidden = true;
+    byId("detail-title").focus();
+  };
+
+  const makeFilmCard = (film) => {
+    const article = make("article", undefined, "film-card");
+    const topline = make("div", undefined, "card-topline");
+    topline.append(
+      make("span", "Filme completo", "pill"),
+      make("span", playbackLabel(film), "pill muted"),
+    );
+    article.append(topline, make("h3", film.title));
+    article.append(make("p", film.summary, "summary"));
+    article.append(
+      make(
+        "p",
+        `${film.duration_minutes} min · ${film.year || "Ano não confirmado"} · ${displayLanguage(film)}`,
+        "meta-line",
+      ),
+      make("p", `Curadoria fictícia · ${film.channel}`, "meta-line"),
+    );
+    const button = make("button", "Abrir ficha");
+    button.type = "button";
+    button.addEventListener("click", () => openDetail(film, button));
+    article.append(button);
+    return article;
+  };
+
+  const makeShelfButton = (film) => {
+    const button = make("button", film.title, "secondary");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      switchView("catalog");
+      openDetail(film, button);
+    });
+    return button;
+  };
+
+  const currentFilters = () => ({
+    query: byId("catalog-search").value,
+    genre: byId("genre-filter").value,
+    decade: byId("decade-filter").value,
+    duration: byId("duration-filter").value,
+    language: byId("language-filter").value,
+  });
+
+  function renderCatalog() {
+    const films = engine.catalog(currentFilters());
+    catalogGrid.replaceChildren(...films.map(makeFilmCard));
+    catalogEmpty.hidden = films.length !== 0;
+    byId("catalog-count").textContent =
+      `${films.length} ${films.length === 1 ? "filme aprovado" : "filmes aprovados"}`;
+
+    const all = engine.catalog();
+    const featured = all.slice(0, 3);
+    const shorts = all.filter(
+      (film) => globalThis.SessaoAbertaDemo.durationBand(film.duration_minutes) === "curta",
+    );
+    byId("featured-shelf").replaceChildren(
+      ...(featured.length
+        ? featured.map(makeShelfButton)
+        : [make("span", "Aguardando aprovação de um destaque.")]),
+    );
+    byId("shorts-shelf").replaceChildren(
+      ...(shorts.length
+        ? shorts.map(makeShelfButton)
+        : [make("span", "Nenhum curta aprovado no momento.")]),
+    );
+  }
+
+  const workflowLabel = (status) =>
+    ({
+      discovered: "Aguardando importação local",
+      candidate: "Candidato",
+      review: "Em revisão",
+      approved: "Aprovado",
+      rejected: "Reprovado",
+      suspended: "Suspenso",
+    })[status] || "Estado não confirmado";
+
+  const appendEvidence = (card, film) => {
+    const grid = make("dl", undefined, "evidence-grid");
+    const entries = [
+      ["Categoria", "Filme completo (proposta editorial)"],
+      ["Obra integral", film.complete === true ? "Confirmada" : film.complete === false ? "Não — revisão bloqueada" : "Não confirmada"],
+      ["Origem autorizada", film.authorized_source === true ? "Confirmada" : film.authorized_source === false ? "Não — revisão bloqueada" : "Não confirmada"],
+      ["Upload", film.upload_kind === "common_video" ? "Vídeo público comum" : "Loja ou tipo não aceito"],
+      ["Estado público", film.public && !film.removed ? "Público na fixture" : "Privado, removido ou suspenso"],
+      ["Fonte / canal", `${film.source || "Não confirmado"} · ${film.channel || "Canal não confirmado"}`],
+      ["Data da nota", film.source_date || "Não confirmado"],
+      ["Responsável fictício", film.reviewed_by || film.operator || "Não confirmado"],
+      ["Evidência", film.evidence || film.reason || "Não confirmada"],
+    ];
+    for (const [label, value] of entries) {
+      const wrapper = make("div");
+      wrapper.append(make("dt", label), make("dd", value));
+      grid.append(wrapper);
+    }
+    card.append(grid);
+  };
+
+  function renderQueue() {
+    const filter = byId("queue-filter").value;
+    const films = engine.films.filter(
+      (film) => filter === "all" || film.workflow_status === filter,
+    );
+    queueList.replaceChildren();
+    byId("queue-count").textContent =
+      `${films.length} ${films.length === 1 ? "registro" : "registros"} locais`;
+    queueEmpty.hidden = films.length !== 0;
+
+    for (const film of films) {
+      const card = make("article", undefined, "review-card");
+      card.append(
+        make("span", workflowLabel(film.workflow_status), "pill"),
+        make("h3", film.title),
+        make("p", film.reason || "Sem nota de revisão."),
+      );
+      appendEvidence(card, film);
+      if (film.duplicate_of) {
+        card.append(
+          make(
+            "p",
+            `Possível duplicata de ${film.duplicate_of}; não pode ser aprovada.`,
+            "fine-print",
+          ),
+        );
+      }
+      const actions = make("div", undefined, "review-actions");
+      if (film.workflow_status === "candidate") {
+        const reviewButton = make("button", "Começar revisão");
+        reviewButton.type = "button";
+        reviewButton.addEventListener("click", () => {
+          engine.startReview(film.id);
+          byId("queue-filter").value = "review";
+          renderQueue();
+          setStatus(`${film.title}: revisão iniciada; a aprovação exige evidência completa.`);
+        });
+        actions.append(reviewButton);
+      }
+      if (film.workflow_status === "review") {
+        const approveButton = make("button", "Aprovar filme completo");
+        approveButton.type = "button";
+        approveButton.disabled = !engine.canApprove(film.id);
+        approveButton.setAttribute(
+          "aria-label",
+          approveButton.disabled
+            ? `Aprovação bloqueada para ${film.title}: evidência incompleta ou duplicata`
+            : `Aprovar ${film.title}`,
+        );
+        approveButton.addEventListener("click", () => {
+          if (!engine.approve(film.id)) {
+            setStatus("Aprovação recusada: evidência incompleta, origem não confirmada ou duplicata.");
+            return;
+          }
+          renderQueue();
+          renderCatalog();
+          switchView("catalog");
+          setStatus(`${film.title} aprovado localmente e incluído na vitrine fictícia.`);
+        });
+        actions.append(approveButton);
+      }
+      if (["candidate", "review"].includes(film.workflow_status)) {
+        const rejectButton = make("button", "Reprovar", "secondary");
+        rejectButton.type = "button";
+        rejectButton.addEventListener("click", () => {
+          engine.reject(film.id);
+          renderQueue();
+          setStatus(`${film.title} reprovado; permanece fora da vitrine.`);
+        });
+        actions.append(rejectButton);
+      }
+      if (film.workflow_status === "approved") {
+        const detailButton = make("button", "Abrir ficha");
+        detailButton.type = "button";
+        detailButton.addEventListener("click", () => {
+          switchView("catalog");
+          openDetail(film, detailButton);
+        });
+        const suspendButton = make("button", "Suspender", "danger");
+        suspendButton.type = "button";
+        suspendButton.addEventListener("click", () => {
+          engine.suspend(film.id);
+          renderQueue();
+          renderCatalog();
+          setStatus(`${film.title} suspenso e removido da vitrine local.`);
+        });
+        actions.append(detailButton, suspendButton);
+      }
+      card.append(actions);
+      queueList.append(card);
+    }
+  }
+
+  const closeDetail = () => {
+    byId("film-detail").hidden = true;
+    switchView("catalog");
+    if (returnFocus?.isConnected) returnFocus.focus();
+    else byId("catalog-title").focus?.();
+  };
+
+  document.querySelectorAll("[data-view-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      switchView(button.dataset.viewTab);
+      setStatus(
+        button.dataset.viewTab === "curation"
+          ? "Curadoria local aberta; nenhum título foi publicado."
+          : button.dataset.viewTab === "about"
+            ? "Notas de escopo e limites da demo."
+            : "Busca restrita aos títulos aprovados nesta fixture.",
+      );
+    });
+  });
+  for (const id of [
+    "catalog-search",
+    "genre-filter",
+    "decade-filter",
+    "duration-filter",
+    "language-filter",
+  ]) {
+    byId(id).addEventListener("input", renderCatalog);
+    byId(id).addEventListener("change", renderCatalog);
+  }
+  byId("clear-filters").addEventListener("click", () => {
+    for (const id of [
+      "catalog-search",
+      "genre-filter",
+      "decade-filter",
+      "duration-filter",
+      "language-filter",
+    ]) {
+      byId(id).value = "";
+    }
+    renderCatalog();
+    setStatus("Busca e filtros locais limpos.");
+    byId("catalog-search").focus();
+  });
+  byId("queue-filter").addEventListener("change", renderQueue);
+  byId("import-sample").addEventListener("click", () => {
+    const imported = engine.importSample();
+    byId("queue-filter").value = "candidate";
+    byId("import-summary").textContent =
+      imported > 0
+        ? `${imported} registros fictícios carregados na fila. Nenhuma duplicata foi criada.`
+        : "A amostra já foi importada; nenhuma duplicata foi criada.";
+    byId("import-sample").disabled = imported === 0;
+    renderQueue();
+    setStatus(
+      imported > 0
+        ? "Amostra local importada para revisão; nenhum serviço externo foi consultado."
+        : "A amostra já estava na fila; nenhum registro foi repetido.",
+    );
+  });
+  byId("close-detail").addEventListener("click", closeDetail);
+  byId("simulate-watch").addEventListener("click", () => {
+    const result = engine.resolvePlayback(selectedFilmId);
+    byId("playback-copy").textContent = result.message;
+    byId("mock-player").hidden = result.kind !== "simulated-player";
+    byId("record-fallback").hidden = result.kind !== "fallback";
+    setStatus(
+      result.kind === "simulated-player"
+        ? "Simulação local concluída; nenhum conteúdo foi carregado."
+        : "Limitação exibida; catálogo mantido sem navegação externa.",
+    );
+  });
+  byId("record-fallback").addEventListener("click", () => {
+    const film = engine.getFilm(selectedFilmId);
+    byId("playback-copy").textContent =
+      `Intenção fictícia registrada localmente para ${film.title}. Nenhum endereço foi aberto.`;
+    byId("record-fallback").hidden = true;
+    setStatus("Intenção registrada somente em memória; nenhum destino foi navegado.");
+  });
+  byId("simulate-failure").addEventListener("click", () => {
+    byId("mock-player").hidden = true;
+    byId("record-fallback").hidden = true;
+    byId("playback-copy").textContent =
+      "Falha/timeout simulado. A ficha continua disponível; tente novamente ou retorne ao catálogo.";
+    setStatus("Falha de reprodução simulada localmente; nenhuma requisição foi enviada.");
+  });
+  byId("suspend-film").addEventListener("click", () => {
+    const film = engine.getFilm(selectedFilmId);
+    if (!engine.suspend(selectedFilmId)) return;
+    byId("film-detail").hidden = true;
+    renderCatalog();
+    renderQueue();
+    switchView("catalog");
+    setStatus(`${film.title} suspenso; a ficha e as ações de reprodução saíram da vitrine.`);
+    byId("catalog-title").focus();
+  });
+
+  byId("catalog-title").setAttribute("tabindex", "-1");
+  renderCatalog();
+  renderQueue();
+}
+</script>
+</body>
+</html>
